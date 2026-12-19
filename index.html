@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YSS Tally Bridge</title>
+<meta name="description" content="Ask Claude, ChatGPT, Gemini or Copilot about your Tally books. Read-only. Your books stay on your office PC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">YSS <span>Tally Bridge</span></a>
+  <nav><a href="index.html" aria-current="page">Product</a><a href="download.html">Download</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <h1>Ask any AI about your Tally books.</h1>
+  <p class="lede">Your cash, receivables, P&amp;L and stock, answered from your own TallyPrime in seconds, from your phone. Read-only. Your books never leave your office PC.</p>
+  <a class="btn" href="download.html">Download for Windows</a><a class="btn ghost" href="#how">How it works</a>
+  <div class="meta">v0.1.0 · Windows · needs TallyPrime</div>
+</div>
+
+<section><div class="wrap">
+  <h2>Why owners use it</h2>
+  <div class="grid3">
+    <div><span class="num">01</span><h3>No waiting for the CA</h3><p>Ask "what is my cash balance today?" and get the figure from Tally, with the period stated.</p></div>
+    <div><span class="num">02</span><h3>Read-only, in code</h3><p>The bridge only sends Tally export requests. Any request to post or change an entry is refused.</p></div>
+    <div><span class="num">03</span><h3>Your books stay with you</h3><p>Nothing is copied to a YSS server. Answers come live from the Tally on your PC.</p></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+<div class="flow">Your phone ─▶ Claude / ChatGPT / Gemini / Copilot
+                    │  your private link
+                    ▼
+            Secure tunnel (outbound only, no router ports opened)
+                    │
+                    ▼
+Office PC:  YSS Tally Bridge ─▶ TallyPrime (port 9000)</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>What you can ask</h2>
+  <ul class="ticks">
+    <li>Companies open in Tally</li>
+    <li>Ledgers and groups</li>
+    <li>A ledger's balance and statement</li>
+    <li>Day Book for any period</li>
+    <li>Trial balance</li>
+    <li>Profit &amp; loss</li>
+    <li>Balance sheet</li>
+    <li>Receivables and payables, with ageing</li>
+    <li>Stock summary</li>
+  </ul>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Works with</h2>
+  <table>
+    <thead><tr><th>AI</th><th>Where you add the link</th></tr></thead>
+    <tbody>
+      <tr><td>Claude</td><td>Web, phone and Desktop: Settings → Connectors → Add custom connector</td></tr>
+      <tr><td>ChatGPT</td><td>Business and Enterprise plans, added by the workspace admin (web)</td></tr>
+      <tr><td>Gemini</td><td>Gemini CLI and Gemini Enterprise</td></tr>
+      <tr><td>GitHub Copilot</td><td>VS Code agent mode, and Copilot Studio</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="dark"><div class="wrap">
+  <h2>Set up once, ask from anywhere</h2>
+  <p>One installer on the PC that runs Tally, a setup code from YSS, then paste your link into your AI.</p>
+  <a class="btn" href="download.html">Go to download</a>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 YSS Ventures LLP</span>
+  <span>Questions: <a href="mailto:hello@yssventures.com">hello@yssventures.com</a></span>
+</div></footer>
+</body>
+</html>

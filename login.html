@@ -11,48 +11,115 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="index.html">YSS <span>Tally Bridge</span></a>
-  <nav><a href="index.html">Product</a><a href="download.html">Download</a><a href="login.html" aria-current="page">Sign in</a></nav>
-</div></header>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<main>
-<div class="wrap hero auth-wrap">
-  <h1>Sign in</h1>
-  <p class="lede" id="subtitle">Use Google or an email link to open your YSS Tally Bridge account.</p>
-
-  <div class="card auth-card" id="signinCard">
-    <div class="auth-stack">
-      <button class="btn auth-btn" id="googleBtn" type="button">Continue with Google</button>
-      <button class="btn ghost auth-btn" id="microsoftBtn" type="button" hidden>Continue with Microsoft</button>
-    </div>
-
-    <div class="divider"><span>or sign in with email</span></div>
-
-    <form id="emailForm" class="auth-stack">
-      <label class="field-label" for="emailInput">Email address</label>
-      <input class="field" id="emailInput" type="email" required placeholder="you@company.com" autocomplete="email">
-      <button class="btn ghost auth-btn" id="emailBtn" type="submit">Send sign-in link</button>
-    </form>
-
-    <p class="note" id="msg" hidden></p>
-  </div>
-
-  <div class="card auth-card" id="appDoneCard" hidden>
-    <p class="auth-title" id="appDoneTitle">Finishing sign-in…</p>
-    <p class="meta" id="appDoneHint">Sending you back to the YSS Tally Bridge app on your PC.</p>
-    <div class="code-box" id="fallbackWrap" hidden>
-      <p class="field-label">If the app didn't open automatically, paste this code:</p>
-      <code id="fallbackCode"></code>
+<header class="site-nav with-rule">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">Y</span>
+      <span>YSS <span class="sub">Tally Bridge</span></span>
+    </a>
+    <nav class="nav-center" aria-label="Main">
+      <a href="index.html">Product</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#capabilities">Reports</a>
+      <a href="download.html">Download</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="nav-btn" href="login.html" aria-current="page">Sign in</a>
+      <a class="nav-btn primary" href="download.html">Download</a>
     </div>
   </div>
-</div>
+</header>
+
+<main id="main" class="auth-stage">
+  <div class="wrap auth">
+    <div class="auth-head">
+      <h1>Sign in</h1>
+      <p class="lede" id="subtitle">Use Google or an email link to open your YSS Tally Bridge account.</p>
+    </div>
+
+    <div class="card auth-card" id="signinCard">
+      <div class="auth-stack">
+        <button class="btn auth-btn" id="googleBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21.8 12.23c0-.7-.06-1.37-.18-2.02H12v3.83h5.5a4.7 4.7 0 01-2.04 3.08v2.56h3.3c1.93-1.78 3.04-4.4 3.04-7.45z" fill="currentColor"/>
+            <path d="M12 22c2.76 0 5.07-.91 6.76-2.47l-3.3-2.56c-.91.61-2.08.97-3.46.97-2.66 0-4.91-1.8-5.72-4.21H2.87v2.64A10 10 0 0012 22z" fill="currentColor"/>
+            <path d="M6.28 13.73A6 6 0 016 12c0-.6.1-1.18.28-1.73V7.63H2.87A10 10 0 002 12c0 1.61.39 3.14 1.07 4.37l3.21-2.64z" fill="currentColor"/>
+            <path d="M12 6.06c1.5 0 2.84.52 3.9 1.52l2.92-2.92C17.06 2.99 14.76 2 12 2A10 10 0 002.87 7.63l3.41 2.64c.81-2.41 3.06-4.21 5.72-4.21z" fill="currentColor"/>
+          </svg>
+          Continue with Google
+        </button>
+        <button class="btn ghost auth-btn" id="microsoftBtn" type="button" hidden>Continue with Microsoft</button>
+      </div>
+
+      <div class="divider"><span>or sign in with email</span></div>
+
+      <form id="emailForm" class="auth-stack">
+        <label class="field-label" for="emailInput">Email address</label>
+        <input class="field" id="emailInput" type="email" required placeholder="you@company.com" autocomplete="email">
+        <button class="btn ghost auth-btn" id="emailBtn" type="submit">Send sign-in link</button>
+      </form>
+
+      <p class="note" id="msg" role="status" aria-live="polite" hidden></p>
+    </div>
+
+    <div class="card auth-card" id="appDoneCard" hidden>
+      <div class="auth-done-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4.5 10.5l3.5 3.5L15.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="auth-title" id="appDoneTitle">Finishing sign-in…</p>
+      <p class="meta" id="appDoneHint">Sending you back to the YSS Tally Bridge app on your PC.</p>
+      <div class="code-box" id="fallbackWrap" hidden>
+        <p class="field-label">If the app didn’t open automatically, paste this code:</p>
+        <code id="fallbackCode"></code>
+      </div>
+    </div>
+
+    <p class="auth-privacy">We only use your email to identify your account and linked Tally Bridge. Your Tally books stay on your office PC.</p>
+  </div>
 </main>
 
-<footer><div class="wrap">
-  <span>© 2026 YSS Ventures LLP</span>
-  <span>Questions: <a href="mailto:hello@yssventures.com">hello@yssventures.com</a></span>
-</div></footer>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">Y</span>
+          <span>YSS <span class="sub">Tally Bridge</span></span>
+        </a>
+        <p>Read-only bridge connecting TallyPrime on your office PC to your AI.</p>
+      </div>
+      <div class="foot-col">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="index.html#how">How it works</a></li>
+          <li><a href="index.html#capabilities">Reports</a></li>
+          <li><a href="download.html">Download</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Account</h3>
+        <ul>
+          <li><a href="login.html">Sign in</a></li>
+          <li><a href="account.html">Manage PCs</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Contact</h3>
+        <ul>
+          <li><a href="mailto:hello@yssventures.com">hello@yssventures.com</a></li>
+          <li><span>Mumbai, India</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 YSS Ventures LLP</span>
+      <span>Read-only · local-first</span>
+    </div>
+  </div>
+</footer>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -89,7 +156,7 @@ function getAppFlow() {
 }
 
 if (getAppFlow()) {
-  $("subtitle").textContent = "Sign in here, then we'll send you straight back to the YSS Tally Bridge app on your PC.";
+  $("subtitle").textContent = "Sign in here, then we’ll send you straight back to the YSS Tally Bridge app on your PC.";
 }
 
 const app = initializeApp(FIREBASE_CONFIG);
@@ -99,8 +166,7 @@ function showMsg(text, isError = false) {
   const el = $("msg");
   el.hidden = false;
   el.textContent = text;
-  el.style.color = isError ? "#991b1b" : "";
-  el.style.background = isError ? "#fef2f2" : "";
+  el.classList.toggle("error", isError);
 }
 
 let handingOff = false;
@@ -144,21 +210,29 @@ async function finishLogin(user) {
 }
 
 $("googleBtn").onclick = async () => {
+  const btn = $("googleBtn");
+  btn.disabled = true;
   try {
     const cred = await signInWithPopup(auth, new GoogleAuthProvider());
     await finishLogin(cred.user);
   } catch (e) {
     showMsg(e.message || "Google sign-in failed.", true);
+  } finally {
+    btn.disabled = false;
   }
 };
 
 $("microsoftBtn").onclick = async () => {
+  const btn = $("microsoftBtn");
+  btn.disabled = true;
   try {
     const provider = new OAuthProvider("microsoft.com");
     const cred = await signInWithPopup(auth, provider);
     await finishLogin(cred.user);
   } catch (e) {
     showMsg(e.message || "Microsoft sign-in failed.", true);
+  } finally {
+    btn.disabled = false;
   }
 };
 
@@ -166,6 +240,10 @@ $("emailForm").onsubmit = async (ev) => {
   ev.preventDefault();
   const email = $("emailInput").value.trim();
   if (!email) return;
+  const btn = $("emailBtn");
+  btn.disabled = true;
+  const orig = btn.textContent;
+  btn.textContent = "Sending link…";
   try {
     const back = new URL(location.href);
     const flow = getAppFlow();
@@ -180,6 +258,9 @@ $("emailForm").onsubmit = async (ev) => {
     showMsg(`Sign-in link sent to ${email}. Open it on this browser to continue.`);
   } catch (e) {
     showMsg(e.message || "Could not send sign-in link.", true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = orig;
   }
 };
 

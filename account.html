@@ -4,49 +4,104 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Account — YSS Tally Bridge</title>
+<meta name="description" content="Manage your linked YSS Tally Bridge business and signed-in desktop apps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="index.html">YSS <span>Tally Bridge</span></a>
-  <nav><a href="index.html">Product</a><a href="download.html">Download</a><a href="account.html" aria-current="page">Account</a></nav>
-</div></header>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<main>
-<div class="wrap hero auth-wrap">
-  <div class="account-head">
-    <div>
-      <h1>Account</h1>
-      <p class="meta" id="userLine">Loading…</p>
+<header class="site-nav with-rule">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">Y</span>
+      <span>YSS <span class="sub">Tally Bridge</span></span>
+    </a>
+    <nav class="nav-center" aria-label="Main">
+      <a href="index.html">Product</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#capabilities">Reports</a>
+      <a href="download.html">Download</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="nav-btn" href="account.html" aria-current="page">Account</a>
+      <a class="nav-btn primary" href="download.html">Download</a>
     </div>
-    <button class="btn ghost" id="logoutBtn" type="button">Sign out</button>
   </div>
+</header>
 
-  <p class="note" id="errBox" hidden></p>
-
-  <section class="account-section">
-    <h2>Your Tally Bridge</h2>
-    <div class="card" id="ownerCard">
-      <p class="meta">Checking your link…</p>
+<main id="main" class="account-stage">
+  <div class="wrap narrow">
+    <div class="account-top">
+      <div>
+        <h1>Account</h1>
+        <p class="meta" id="userLine">Loading…</p>
+      </div>
+      <button class="btn ghost btn-sm" id="logoutBtn" type="button">Sign out</button>
     </div>
-  </section>
 
-  <section class="account-section">
-    <h2>Signed-in PCs</h2>
-    <div class="card" id="sessionsCard">
-      <p class="meta">Loading…</p>
+    <p class="note error" id="errBox" role="alert" style="margin:0 0 20px" hidden></p>
+
+    <div class="account-grid">
+      <section class="account-section">
+        <h2>Your Tally Bridge</h2>
+        <div class="card account-card" id="ownerCard">
+          <p class="meta">Checking your link…</p>
+        </div>
+      </section>
+
+      <section class="account-section">
+        <h2>Signed-in PCs</h2>
+        <div class="card account-card" id="sessionsCard">
+          <p class="meta">Loading…</p>
+        </div>
+      </section>
     </div>
-  </section>
-</div>
+  </div>
 </main>
 
-<footer><div class="wrap">
-  <span>© 2026 YSS Ventures LLP</span>
-  <span>Questions: <a href="mailto:hello@yssventures.com">hello@yssventures.com</a></span>
-</div></footer>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">Y</span>
+          <span>YSS <span class="sub">Tally Bridge</span></span>
+        </a>
+        <p>Read-only bridge connecting TallyPrime on your office PC to your AI.</p>
+      </div>
+      <div class="foot-col">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="index.html#how">How it works</a></li>
+          <li><a href="index.html#capabilities">Reports</a></li>
+          <li><a href="download.html">Download</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Account</h3>
+        <ul>
+          <li><a href="login.html">Sign in</a></li>
+          <li><a href="account.html">Manage PCs</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Contact</h3>
+        <ul>
+          <li><a href="mailto:hello@yssventures.com">hello@yssventures.com</a></li>
+          <li><span>Mumbai, India</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 YSS Ventures LLP</span>
+      <span>Read-only · local-first</span>
+    </div>
+  </div>
+</footer>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -62,8 +117,10 @@ function showError(text) {
   const el = $("errBox");
   el.hidden = false;
   el.textContent = text;
-  el.style.color = "#991b1b";
-  el.style.background = "#fef2f2";
+}
+
+function hideError() {
+  $("errBox").hidden = true;
 }
 
 function fmtDate(iso) {
@@ -74,43 +131,91 @@ function fmtDate(iso) {
 
 function clear(el) { el.replaceChildren(); }
 
+function makePcIcon() {
+  const wrap = document.createElement("span");
+  wrap.className = "session-icon";
+  wrap.setAttribute("aria-hidden", "true");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", "18");
+  svg.setAttribute("height", "18");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  rect.setAttribute("x", "3");
+  rect.setAttribute("y", "4");
+  rect.setAttribute("width", "18");
+  rect.setAttribute("height", "12");
+  rect.setAttribute("rx", "2");
+  rect.setAttribute("stroke", "currentColor");
+  rect.setAttribute("stroke-width", "1.6");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "M8 20h8M12 16v4");
+  path.setAttribute("stroke", "currentColor");
+  path.setAttribute("stroke-width", "1.6");
+  path.setAttribute("stroke-linecap", "round");
+  svg.append(rect, path);
+  wrap.appendChild(svg);
+  return wrap;
+}
+
+function makeStateBadge(state) {
+  const s = String(state || "unknown");
+  const pill = document.createElement("span");
+  const isStrong = s === "active" || s === "trial" || s === "pilot";
+  pill.className = "pill-status" + (isStrong ? " strong" : "");
+  const dot = document.createElement("span");
+  dot.className = "status-dot" + (isStrong ? "" : " hollow");
+  dot.setAttribute("aria-hidden", "true");
+  const txt = document.createElement("span");
+  txt.textContent = s;
+  pill.append(dot, txt);
+  return pill;
+}
+
 function renderOwner(owner) {
   const card = $("ownerCard");
   clear(card);
   if (!owner) {
     const p = document.createElement("p");
-    p.style.margin = "0 0 16px";
-    p.style.color = "var(--muted)";
-    p.textContent = "Your email isn't linked to a Tally Bridge business yet. Ask YSS to link it, or download the installer once you have a setup code.";
+    p.className = "account-empty";
+    p.textContent = "Your email isn’t linked to a Tally Bridge business yet. Ask YSS to link it, or download the installer once you have a setup code.";
+    const actions = document.createElement("div");
+    actions.className = "cta-row";
     const a = document.createElement("a");
-    a.className = "btn";
+    a.className = "btn btn-sm";
     a.href = "download.html";
     a.textContent = "Go to download";
-    card.append(p, a);
+    const ask = document.createElement("a");
+    ask.className = "btn ghost btn-sm";
+    ask.href = "mailto:hello@yssventures.com?subject=Link%20my%20Tally%20Bridge%20account";
+    ask.textContent = "Ask YSS to link it";
+    actions.append(a, ask);
+    card.append(p, actions);
     return;
   }
   const dl = document.createElement("dl");
   dl.className = "facts";
-  dl.style.marginTop = "0";
   const rows = [
     ["Business", owner.business || owner.name || owner.slug],
     ["Link host", owner.hostname || "Not installed yet"],
-    ["Subscription", owner.state],
+    ["Subscription", makeStateBadge(owner.state)],
     ["Paid until", fmtDate(owner.paid_until)],
     ["Bridge version", owner.install_version || "—"],
     ["Last seen", fmtDate(owner.last_seen)],
   ];
   for (const [k, v] of rows) {
     const dt = document.createElement("dt"); dt.textContent = k;
-    const dd = document.createElement("dd"); dd.textContent = v;
+    const dd = document.createElement("dd");
+    if (typeof v === "string") dd.textContent = v;
+    else dd.appendChild(v);
     dl.append(dt, dd);
   }
   card.append(dl);
   if (owner.personal_download) {
-    const wrap = document.createElement("p");
-    wrap.style.margin = "20px 0 0";
+    const wrap = document.createElement("div");
+    wrap.style.marginTop = "22px";
     const a = document.createElement("a");
-    a.className = "btn";
+    a.className = "btn btn-sm";
     a.href = AUTH_API_BASE + owner.personal_download;
     a.textContent = "Download your personal installer";
     wrap.append(a);
@@ -124,7 +229,6 @@ function renderSessions(sessions) {
   if (!sessions || !sessions.length) {
     const p = document.createElement("p");
     p.className = "meta";
-    p.style.margin = "0";
     p.textContent = "No desktop apps signed in yet. Open YSS Tally Bridge on your Tally PC and click Sign in.";
     card.append(p);
     return;
@@ -133,21 +237,24 @@ function renderSessions(sessions) {
     const row = document.createElement("div");
     row.className = "session-row";
     const info = document.createElement("div");
+    info.className = "session-info";
+    const text = document.createElement("div");
     const name = document.createElement("strong");
     name.textContent = s.label || "Windows PC";
     const sub = document.createElement("div");
     sub.className = "meta";
-    sub.style.marginTop = "2px";
     sub.textContent = "Last seen " + fmtDate(s.last_seen_at || s.created_at);
-    info.append(name, sub);
+    text.append(name, sub);
+    info.append(makePcIcon(), text);
 
     const btn = document.createElement("button");
-    btn.className = "btn ghost";
+    btn.className = "btn ghost btn-sm";
     btn.type = "button";
-    btn.style.padding = "8px 14px";
-    btn.style.fontSize = "0.875rem";
     btn.textContent = "Sign out";
     btn.onclick = async () => {
+      btn.disabled = true;
+      btn.textContent = "Signing out…";
+      hideError();
       try {
         const tok = await currentUser.getIdToken();
         const r = await fetch(`${AUTH_API_BASE}/v1/auth/sessions/revoke`, {
@@ -158,6 +265,8 @@ function renderSessions(sessions) {
         if (!r.ok) throw new Error("Could not sign out that PC.");
         await loadMe(currentUser);
       } catch (e) {
+        btn.disabled = false;
+        btn.textContent = "Sign out";
         showError(e.message || String(e));
       }
     };
@@ -168,6 +277,7 @@ function renderSessions(sessions) {
 
 async function loadMe(user) {
   $("userLine").textContent = (user.displayName ? user.displayName + " · " : "") + (user.email || "");
+  hideError();
   try {
     const tok = await user.getIdToken();
     const res = await fetch(`${AUTH_API_BASE}/v1/auth/me`, { headers: { Authorization: `Bearer ${tok}` } });

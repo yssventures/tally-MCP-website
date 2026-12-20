@@ -3,56 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Download Tally Bridge</title>
-<meta name="description" content="Download the YSS Tally Bridge installer for Windows and connect your Tally to your AI.">
+<title>Download — YSS Tally Bridge</title>
+<meta name="description" content="Download the YSS Tally Bridge installer (v0.3.1) for Windows and connect your TallyPrime to your AI.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="index.html">YSS <span>Tally Bridge</span></a>
-  <nav><a href="index.html">Product</a><a href="download.html" aria-current="page">Download</a><a href="login.html">Sign in</a></nav>
-</div></header>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<main>
-<div class="wrap hero">
-  <h1>Download</h1>
-  <p class="lede">Install it on the Windows PC where TallyPrime runs. Use the personal download link YSS sends you: it carries your setup code, so there is nothing to type.</p>
-
-  <div class="card">
-    <a class="btn" href="https://setup.accountsauto.com/download" download>Download YSS-Tally-Setup.exe</a>
-    <dl class="facts">
-      <dt>Size</dt><dd>About 44 MB</dd>
-      <dt>System</dt><dd>Windows 10 or 11 · TallyPrime</dd>
-      <dt>Updates</dt><dd>Install themselves at night</dd>
-    </dl>
+<header class="site-nav with-rule">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">Y</span>
+      <span>YSS <span class="sub">Tally Bridge</span></span>
+    </a>
+    <nav class="nav-center" aria-label="Main">
+      <a href="index.html">Product</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#capabilities">Reports</a>
+      <a href="download.html" aria-current="page">Download</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="nav-btn" href="login.html">Sign in</a>
+      <a class="nav-btn primary" href="download.html" aria-current="page">Download</a>
+    </div>
   </div>
-</div>
+</header>
 
-<section><div class="wrap">
-  <h2>Install in five steps</h2>
-  <ol class="steps">
-    <li><strong>Run the installer</strong><span>Open the file YSS sent you and click Yes when Windows asks for permission.</span></li>
-    <li><strong>Switch on Tally's connection</strong><span>Open TallyPrime and your company. Press F1 (Help), then Settings, then Connectivity, and set TallyPrime to act as Both, on port 9000. The installer checks it before going on.</span></li>
-    <li><strong>Choose how long your link works</strong><span>1, 7, 15 or 30 days. When it ends, make a new link in the YSS Tally Bridge app.</span></li>
-    <li><strong>Copy your link</strong><span>The installer shows your private link. Treat it like a password: anyone with the full link can read your books.</span></li>
-    <li><strong>Add it to your AI</strong><span>In Claude: Settings → Connectors → Add custom connector, paste the link. Then ask "What is my cash balance today?"</span></li>
-  </ol>
-  <div class="note"><strong>The YSS Tally Bridge app</strong> (Start menu and desktop) shows whether you are connected, copies your link, makes a new one and pauses it. The tray icon near the clock shows the same at a glance. The bridge starts with Windows.</div>
-</div></section>
+<main id="main">
+  <section class="band light no-border">
+    <div class="wrap download-hero">
+      <div>
+        <h1>Download for Windows</h1>
+        <p class="lede">Install YSS Tally Bridge on the Windows PC where TallyPrime runs. Use the personal download link YSS sends you: it carries your setup code, so there is nothing to type.</p>
+      </div>
 
-<section><div class="wrap">
-  <h2>No setup code yet?</h2>
-  <p style="color:var(--muted);margin:0 0 20px">Write to us and we will send your personal download link.</p>
-  <a class="btn" href="mailto:hello@yssventures.com?subject=Tally%20Bridge%20setup%20code">Ask for a download link</a>
-</div></section>
+      <div class="card dl-card">
+        <div class="dl-card-head">
+          <strong>YSS-Tally-Setup.exe</strong>
+          <span class="pill-status strong">v0.3.1</span>
+        </div>
+        <a class="btn" href="https://setup.accountsauto.com/download" download>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0l-3-3m3 3l3-3M2.5 13h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download installer
+        </a>
+        <p class="dl-verify">Ed25519 signed updates · SHA-256 verified before install</p>
+        <dl class="facts">
+          <dt>Size</dt><dd>About 44 MB</dd>
+          <dt>System</dt><dd>Windows 10 or 11 · TallyPrime</dd>
+          <dt>Access</dt><dd>Read-only XML · port 9000</dd>
+          <dt>Updates</dt><dd>Check inside the desktop app</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="band white">
+    <div class="wrap split">
+      <div class="split-head sticky">
+        <h2>Install in five steps</h2>
+        <p>Takes a few minutes on the office PC that already runs TallyPrime.</p>
+      </div>
+
+      <div>
+        <ol class="steps">
+          <li>
+            <strong>Run the installer</strong>
+            <p>Open the file from your personal link and click Yes when Windows asks for permission.</p>
+          </li>
+          <li>
+            <strong>Switch on Tally’s local connection</strong>
+            <p>Open TallyPrime and your company, set TallyPrime to act as <strong>Both</strong> on port <strong>9000</strong>. The installer checks the port before moving on.</p>
+            <div class="kbd-path" aria-label="TallyPrime menu path">
+              <kbd>F1 Help</kbd>
+              <span aria-hidden="true">→</span>
+              <kbd>Settings</kbd>
+              <span aria-hidden="true">→</span>
+              <kbd>Connectivity</kbd>
+              <span aria-hidden="true">→</span>
+              <kbd>Both · 9000</kbd>
+            </div>
+          </li>
+          <li>
+            <strong>Choose how long your link works</strong>
+            <p>Pick 1, 7, 15 or 30 days. When it expires, generate a fresh link inside the YSS Tally Bridge app.</p>
+          </li>
+          <li>
+            <strong>Copy your private link</strong>
+            <p>Treat this link like a password: anyone with the full URL can read your Tally books.</p>
+          </li>
+          <li>
+            <strong>Paste it into your AI</strong>
+            <p>In Claude, go to Settings → Connectors → Add custom connector and paste the link. Then ask “What is my cash balance today?”</p>
+          </li>
+        </ol>
+
+        <div class="note">
+          <strong>Inside the YSS Tally Bridge app</strong> (Start menu and desktop): check connection status, copy or renew your link, pause access, manage your AI notes, sign in to your account and check for updates. The bridge starts automatically with Windows.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing band dark">
+    <div class="wrap center">
+      <h2>No setup code yet?</h2>
+      <p>Write to us and we will send your personal download link for your office PC.</p>
+      <div class="cta-row">
+        <a class="btn" href="mailto:hello@yssventures.com?subject=Tally%20Bridge%20setup%20code">Ask for a download link</a>
+        <a class="text-link" href="login.html">Already set up? Sign in <svg width="10" height="14" viewBox="0 0 10 14" fill="none" aria-hidden="true"><path d="M2 2l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer><div class="wrap">
-  <span>© 2026 YSS Ventures LLP</span>
-  <span>Questions: <a href="mailto:hello@yssventures.com">hello@yssventures.com</a></span>
-</div></footer>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">Y</span>
+          <span>YSS <span class="sub">Tally Bridge</span></span>
+        </a>
+        <p>Read-only bridge connecting TallyPrime on your office PC to your AI.</p>
+      </div>
+      <div class="foot-col">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="index.html#how">How it works</a></li>
+          <li><a href="index.html#capabilities">Reports</a></li>
+          <li><a href="download.html">Download</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Account</h3>
+        <ul>
+          <li><a href="login.html">Sign in</a></li>
+          <li><a href="account.html">Manage PCs</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Contact</h3>
+        <ul>
+          <li><a href="mailto:hello@yssventures.com">hello@yssventures.com</a></li>
+          <li><span>Mumbai, India</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 YSS Ventures LLP</span>
+      <span>Read-only · local-first</span>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

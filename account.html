@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account — YSS Tally Bridge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">YSS <span>Tally Bridge</span></a>
+  <nav><a href="index.html">Product</a><a href="download.html">Download</a><a href="account.html" aria-current="page">Account</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero auth-wrap">
+  <div class="account-head">
+    <div>
+      <h1>Account</h1>
+      <p class="meta" id="userLine">Loading…</p>
+    </div>
+    <button class="btn ghost" id="logoutBtn" type="button">Sign out</button>
+  </div>
+
+  <p class="note" id="errBox" hidden></p>
+
+  <section class="account-section">
+    <h2>Your Tally Bridge</h2>
+    <div class="card" id="ownerCard">
+      <p class="meta">Checking your link…</p>
+    </div>
+  </section>
+
+  <section class="account-section">
+    <h2>Signed-in PCs</h2>
+    <div class="card" id="sessionsCard">
+      <p class="meta">Loading…</p>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 YSS Ventures LLP</span>
+  <span>Questions: <a href="mailto:hello@yssventures.com">hello@yssventures.com</a></span>
+</div></footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { FIREBASE_CONFIG, AUTH_API_BASE } from "./firebase-config.js";
+
+const $ = (id) => document.getElementById(id);
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+let currentUser = null;
+
+function showError(text) {
+  const el = $("errBox");
+  el.hidden = false;
+  el.textContent = text;
+  el.style.color = "#991b1b";
+  el.style.background = "#fef2f2";
+}
+
+function fmtDate(iso) {
+  if (!iso) return "—";
+  try { return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); }
+  catch { return iso; }
+}
+
+function clear(el) { el.replaceChildren(); }
+
+function renderOwner(owner) {
+  const card = $("ownerCard");
+  clear(card);
+  if (!owner) {
+    const p = document.createElement("p");
+    p.style.margin = "0 0 16px";
+    p.style.color = "var(--muted)";
+    p.textContent = "Your email isn't linked to a Tally Bridge business yet. Ask YSS to link it, or download the installer once you have a setup code.";
+    const a = document.createElement("a");
+    a.className = "btn";
+    a.href = "download.html";
+    a.textContent = "Go to download";
+    card.append(p, a);
+    return;
+  }
+  const dl = document.createElement("dl");
+  dl.className = "facts";
+  dl.style.marginTop = "0";
+  const rows = [
+    ["Business", owner.business || owner.name || owner.slug],
+    ["Link host", owner.hostname || "Not installed yet"],
+    ["Subscription", owner.state],
+    ["Paid until", fmtDate(owner.paid_until)],
+    ["Bridge version", owner.install_version || "—"],
+    ["Last seen", fmtDate(owner.last_seen)],
+  ];
+  for (const [k, v] of rows) {
+    const dt = document.createElement("dt"); dt.textContent = k;
+    const dd = document.createElement("dd"); dd.textContent = v;
+    dl.append(dt, dd);
+  }
+  card.append(dl);
+  if (owner.personal_download) {
+    const wrap = document.createElement("p");
+    wrap.style.margin = "20px 0 0";
+    const a = document.createElement("a");
+    a.className = "btn";
+    a.href = AUTH_API_BASE + owner.personal_download;
+    a.textContent = "Download your personal installer";
+    wrap.append(a);
+    card.append(wrap);
+  }
+}
+
+function renderSessions(sessions) {
+  const card = $("sessionsCard");
+  clear(card);
+  if (!sessions || !sessions.length) {
+    const p = document.createElement("p");
+    p.className = "meta";
+    p.style.margin = "0";
+    p.textContent = "No desktop apps signed in yet. Open YSS Tally Bridge on your Tally PC and click Sign in.";
+    card.append(p);
+    return;
+  }
+  for (const s of sessions) {
+    const row = document.createElement("div");
+    row.className = "session-row";
+    const info = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = s.label || "Windows PC";
+    const sub = document.createElement("div");
+    sub.className = "meta";
+    sub.style.marginTop = "2px";
+    sub.textContent = "Last seen " + fmtDate(s.last_seen_at || s.created_at);
+    info.append(name, sub);
+
+    const btn = document.createElement("button");
+    btn.className = "btn ghost";
+    btn.type = "button";
+    btn.style.padding = "8px 14px";
+    btn.style.fontSize = "0.875rem";
+    btn.textContent = "Sign out";
+    btn.onclick = async () => {
+      try {
+        const tok = await currentUser.getIdToken();
+        const r = await fetch(`${AUTH_API_BASE}/v1/auth/sessions/revoke`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}` },
+          body: JSON.stringify({ id: s.id }),
+        });
+        if (!r.ok) throw new Error("Could not sign out that PC.");
+        await loadMe(currentUser);
+      } catch (e) {
+        showError(e.message || String(e));
+      }
+    };
+    row.append(info, btn);
+    card.append(row);
+  }
+}
+
+async function loadMe(user) {
+  $("userLine").textContent = (user.displayName ? user.displayName + " · " : "") + (user.email || "");
+  try {
+    const tok = await user.getIdToken();
+    const res = await fetch(`${AUTH_API_BASE}/v1/auth/me`, { headers: { Authorization: `Bearer ${tok}` } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Could not load account.");
+    renderOwner(data.owner);
+    renderSessions(data.sessions);
+  } catch (e) {
+    showError(e.message || String(e));
+  }
+}
+
+$("logoutBtn").onclick = async () => {
+  await signOut(auth);
+  location.href = "login.html";
+};
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) { location.href = "login.html"; return; }
+  currentUser = user;
+  loadMe(user);
+});
+</script>
+</body>
+</html>

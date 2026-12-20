@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — YSS Tally Bridge</title>
+<meta name="description" content="Sign in to YSS Tally Bridge with Google or an email login link.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">YSS <span>Tally Bridge</span></a>
+  <nav><a href="index.html">Product</a><a href="download.html">Download</a><a href="login.html" aria-current="page">Sign in</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero auth-wrap">
+  <h1>Sign in</h1>
+  <p class="lede" id="subtitle">Use Google or an email link to open your YSS Tally Bridge account.</p>
+
+  <div class="card auth-card" id="signinCard">
+    <div class="auth-stack">
+      <button class="btn auth-btn" id="googleBtn" type="button">Continue with Google</button>
+      <button class="btn ghost auth-btn" id="microsoftBtn" type="button" hidden>Continue with Microsoft</button>
+    </div>
+
+    <div class="divider"><span>or sign in with email</span></div>
+
+    <form id="emailForm" class="auth-stack">
+      <label class="field-label" for="emailInput">Email address</label>
+      <input class="field" id="emailInput" type="email" required placeholder="you@company.com" autocomplete="email">
+      <button class="btn ghost auth-btn" id="emailBtn" type="submit">Send sign-in link</button>
+    </form>
+
+    <p class="note" id="msg" hidden></p>
+  </div>
+
+  <div class="card auth-card" id="appDoneCard" hidden>
+    <p class="auth-title" id="appDoneTitle">Finishing sign-in…</p>
+    <p class="meta" id="appDoneHint">Sending you back to the YSS Tally Bridge app on your PC.</p>
+    <div class="code-box" id="fallbackWrap" hidden>
+      <p class="field-label">If the app didn't open automatically, paste this code:</p>
+      <code id="fallbackCode"></code>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 YSS Ventures LLP</span>
+  <span>Questions: <a href="mailto:hello@yssventures.com">hello@yssventures.com</a></span>
+</div></footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  OAuthProvider,
+  signInWithPopup,
+  sendSignInLinkToEmail,
+  isSignInWithEmailLink,
+  signInWithEmailLink,
+  onAuthStateChanged,
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { FIREBASE_CONFIG, AUTH_API_BASE } from "./firebase-config.js";
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const isAppFlow = params.get("app") === "1";
+const appPort = Number(params.get("port") || "0");
+const appChallenge = (params.get("challenge") || "").trim();
+const appState = (params.get("state") || "").trim();
+
+const EMAIL_KEY = "yss_signin_email";
+const APP_FLOW_KEY = "yss_app_flow";
+
+// Persist app-flow params across email magic-link clicks.
+if (isAppFlow && appChallenge) {
+  sessionStorage.setItem(APP_FLOW_KEY, JSON.stringify({ port: appPort, challenge: appChallenge, state: appState }));
+}
+function getAppFlow() {
+  if (isAppFlow && appChallenge) return { port: appPort, challenge: appChallenge, state: appState };
+  try { return JSON.parse(sessionStorage.getItem(APP_FLOW_KEY) || "null"); }
+  catch { return null; }
+}
+
+if (getAppFlow()) {
+  $("subtitle").textContent = "Sign in here, then we'll send you straight back to the YSS Tally Bridge app on your PC.";
+}
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+
+function showMsg(text, isError = false) {
+  const el = $("msg");
+  el.hidden = false;
+  el.textContent = text;
+  el.style.color = isError ? "#991b1b" : "";
+  el.style.background = isError ? "#fef2f2" : "";
+}
+
+let handingOff = false;
+async function finishLogin(user) {
+  if (handingOff) return;
+  handingOff = true;
+  const flow = getAppFlow();
+  if (!flow || !flow.challenge) {
+    location.href = "account.html";
+    return;
+  }
+  $("signinCard").hidden = true;
+  $("appDoneCard").hidden = false;
+  try {
+    const idToken = await user.getIdToken();
+    const res = await fetch(`${AUTH_API_BASE}/v1/auth/app/code`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify({ code_challenge: flow.challenge }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.code) throw new Error(data.error || "Could not create desktop sign-in code.");
+    sessionStorage.removeItem(APP_FLOW_KEY);
+    $("fallbackCode").textContent = data.code;
+    $("fallbackWrap").hidden = false;
+    $("appDoneTitle").textContent = "Signed in as " + (user.email || "your account");
+    if (flow.port >= 1024 && flow.port <= 65535) {
+      $("appDoneHint").textContent = "Returning to the YSS Tally Bridge app… You can close this tab once the app updates.";
+      const cb = new URL(`http://127.0.0.1:${flow.port}/callback`);
+      cb.searchParams.set("code", data.code);
+      if (flow.state) cb.searchParams.set("state", flow.state);
+      location.href = cb.toString();
+    } else {
+      $("appDoneHint").textContent = "Copy the code below into the YSS Tally Bridge app.";
+    }
+  } catch (e) {
+    handingOff = false;
+    $("appDoneTitle").textContent = "Could not finish sign-in";
+    $("appDoneHint").textContent = e.message || String(e);
+  }
+}
+
+$("googleBtn").onclick = async () => {
+  try {
+    const cred = await signInWithPopup(auth, new GoogleAuthProvider());
+    await finishLogin(cred.user);
+  } catch (e) {
+    showMsg(e.message || "Google sign-in failed.", true);
+  }
+};
+
+$("microsoftBtn").onclick = async () => {
+  try {
+    const provider = new OAuthProvider("microsoft.com");
+    const cred = await signInWithPopup(auth, provider);
+    await finishLogin(cred.user);
+  } catch (e) {
+    showMsg(e.message || "Microsoft sign-in failed.", true);
+  }
+};
+
+$("emailForm").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const email = $("emailInput").value.trim();
+  if (!email) return;
+  try {
+    const back = new URL(location.href);
+    const flow = getAppFlow();
+    if (flow && flow.challenge) {
+      back.searchParams.set("app", "1");
+      if (flow.port) back.searchParams.set("port", String(flow.port));
+      back.searchParams.set("challenge", flow.challenge);
+      if (flow.state) back.searchParams.set("state", flow.state);
+    }
+    await sendSignInLinkToEmail(auth, email, { url: back.toString(), handleCodeInApp: true });
+    localStorage.setItem(EMAIL_KEY, email);
+    showMsg(`Sign-in link sent to ${email}. Open it on this browser to continue.`);
+  } catch (e) {
+    showMsg(e.message || "Could not send sign-in link.", true);
+  }
+};
+
+// Handle return from email magic link.
+if (isSignInWithEmailLink(auth, location.href)) {
+  const saved = localStorage.getItem(EMAIL_KEY) || prompt("Confirm your email address to finish signing in:") || "";
+  if (saved) {
+    signInWithEmailLink(auth, saved.trim(), location.href)
+      .then((cred) => {
+        localStorage.removeItem(EMAIL_KEY);
+        return finishLogin(cred.user);
+      })
+      .catch((e) => showMsg(e.message || "Email link expired or invalid.", true));
+  }
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (user && !isSignInWithEmailLink(auth, location.href)) {
+    finishLogin(user);
+  }
+});
+</script>
+</body>
+</html>

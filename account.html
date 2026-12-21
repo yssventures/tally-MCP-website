@@ -178,14 +178,19 @@ function renderOwner(owner) {
   if (!owner) {
     const p = document.createElement("p");
     p.className = "account-empty";
-    p.textContent = "Your email isn’t linked to a Tally Bridge business yet. Ask YSS to link it; then your installer appears here.";
+    p.textContent = "Download your personal installer for Windows. The file carries your setup code, so there is nothing to type.";
     const actions = document.createElement("div");
     actions.className = "cta-row";
+    const btn = document.createElement("button");
+    btn.className = "btn btn-sm";
+    btn.type = "button";
+    btn.textContent = "Download your installer";
+    btn.onclick = () => startDownload(btn, true);
     const ask = document.createElement("a");
     ask.className = "btn ghost btn-sm";
     ask.href = "mailto:hello@yssventures.com?subject=Link%20my%20Tally%20Bridge%20account";
-    ask.textContent = "Ask YSS to link it";
-    actions.append(ask);
+    ask.textContent = "Already set up by YSS?";
+    actions.append(btn, ask);
     card.append(p, actions);
     return;
   }
@@ -208,7 +213,6 @@ function renderOwner(owner) {
   }
   card.append(dl);
   if (!owner.hostname) {
-    // The only way to the installer (CEO, 2026-12-20): signed in and linked.
     // The file's name carries a one-use setup code, so nothing is typed.
     const wrap = document.createElement("div");
     wrap.style.marginTop = "22px";
@@ -216,30 +220,33 @@ function renderOwner(owner) {
     btn.className = "btn btn-sm";
     btn.type = "button";
     btn.textContent = "Download your installer";
-    btn.onclick = async () => {
-      btn.disabled = true;
-      btn.textContent = "Preparing…";
-      hideError();
-      try {
-        const tok = await currentUser.getIdToken();
-        const r = await fetch(`${AUTH_API_BASE}/v1/auth/installer`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}` },
-          body: "{}",
-        });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.download) throw new Error(d.error || "Could not prepare your installer.");
-        location.href = AUTH_API_BASE + d.download;
-        btn.textContent = "Download your installer";
-        btn.disabled = false;
-      } catch (e) {
-        btn.disabled = false;
-        btn.textContent = "Download your installer";
-        showError(e.message || String(e));
-      }
-    };
+    btn.onclick = () => startDownload(btn, false);
     wrap.append(btn);
     card.append(wrap);
+  }
+}
+
+async function startDownload(btn, refreshAfter) {
+  btn.disabled = true;
+  btn.textContent = "Preparing…";
+  hideError();
+  try {
+    const tok = await currentUser.getIdToken();
+    const r = await fetch(`${AUTH_API_BASE}/v1/auth/installer`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}` },
+      body: "{}",
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.download) throw new Error(d.error || "Could not prepare your installer.");
+    location.href = AUTH_API_BASE + d.download;
+    if (refreshAfter) await loadMe(currentUser);
+    btn.textContent = "Download your installer";
+    btn.disabled = false;
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = "Download your installer";
+    showError(e.message || String(e));
   }
 }
 

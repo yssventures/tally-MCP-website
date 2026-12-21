@@ -212,21 +212,28 @@ function renderOwner(owner) {
     dl.append(dt, dd);
   }
   card.append(dl);
-  if (!owner.hostname) {
-    // The file's name carries a one-use setup code, so nothing is typed.
-    const wrap = document.createElement("div");
-    wrap.style.marginTop = "22px";
-    const btn = document.createElement("button");
-    btn.className = "btn btn-sm";
-    btn.type = "button";
-    btn.textContent = "Download your installer";
-    btn.onclick = () => startDownload(btn, false);
-    wrap.append(btn);
-    card.append(wrap);
+  // Always allow downloading again (e.g. deleted the app or moving PCs); the
+  // Worker reuses the owner's existing tunnel and hostname on reinstall.
+  const wrap = document.createElement("div");
+  wrap.style.marginTop = "22px";
+  const label = owner.hostname ? "Re-download installer" : "Download your installer";
+  if (owner.hostname) {
+    const hint = document.createElement("p");
+    hint.className = "meta";
+    hint.style.margin = "0 0 12px";
+    hint.textContent = "Deleted the app or moving to a new PC? Re-download to reinstall with the same link host.";
+    wrap.append(hint);
   }
+  const btn = document.createElement("button");
+  btn.className = "btn btn-sm";
+  btn.type = "button";
+  btn.textContent = label;
+  btn.onclick = () => startDownload(btn, false, label);
+  wrap.append(btn);
+  card.append(wrap);
 }
 
-async function startDownload(btn, refreshAfter) {
+async function startDownload(btn, refreshAfter, idleLabel = "Download your installer") {
   btn.disabled = true;
   btn.textContent = "Preparing…";
   hideError();
@@ -241,11 +248,11 @@ async function startDownload(btn, refreshAfter) {
     if (!r.ok || !d.download) throw new Error(d.error || "Could not prepare your installer.");
     location.href = AUTH_API_BASE + d.download;
     if (refreshAfter) await loadMe(currentUser);
-    btn.textContent = "Download your installer";
+    btn.textContent = idleLabel;
     btn.disabled = false;
   } catch (e) {
     btn.disabled = false;
-    btn.textContent = "Download your installer";
+    btn.textContent = idleLabel;
     showError(e.message || String(e));
   }
 }
